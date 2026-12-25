@@ -112,6 +112,15 @@ static bool changeOverviewWorkspace(const PHLMONITOR& monitor, const PHLWORKSPAC
 }
 
 static void restoreActiveWorkspaceVisibility() {
+    // forceWorkspaceAlphaVisible() made every workspace visible. Hyprland draws the shown special
+    // workspace once per special workspace with alpha > 0, so hide them all before restoring the active one.
+    for (const auto& workspace : State::workspaceState()->workspaces()) {
+        if (!workspace || !workspace->m_alpha || workspace->type() != Workspace::eWorkspaceType::SPECIAL)
+            continue;
+
+        workspace->m_alpha->setValueAndWarp(0.F);
+    }
+
     for (const auto& monitor : State::monitorState()->monitors()) {
         if (!monitor)
             continue;
